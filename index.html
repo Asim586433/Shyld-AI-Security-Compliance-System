@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Shyld AI · Security & Compliance System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: #f0f2f8;
+            color: #0a1c2a;
+            padding: 1.5rem;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* header */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.8rem;
+        }
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #0f2f44, #1b6b8f);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .badge-status {
+            background: #1f5e3a;
+            color: white;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* KPI row */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .kpi-card {
+            background: white;
+            border-radius: 1.2rem;
+            padding: 1rem 1.2rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+            border: 1px solid #e2e8f0;
+        }
+        .kpi-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 600;
+            color: #5b6e8c;
+        }
+        .kpi-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1f4e6e;
+        }
+
+        /* main dashboard: 2 cols */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .panel {
+            background: white;
+            border-radius: 1.2rem;
+            padding: 1.2rem;
+            border: 1px solid #e2edf7;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+        }
+        .panel h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            border-left: 3px solid #1e7e9f;
+            padding-left: 0.7rem;
+        }
+        .device-list, .finding-list, .incident-list {
+            list-style: none;
+        }
+        .device-item, .finding-item, .incident-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid #edf2f7;
+            font-size: 0.85rem;
+        }
+        .cert-expiry {
+            font-family: monospace;
+            font-size: 0.7rem;
+            background: #f1f5f9;
+            padding: 0.2rem 0.5rem;
+            border-radius: 20px;
+        }
+        .critical {
+            color: #c2410c;
+            font-weight: bold;
+        }
+        button {
+            background: #1f6392;
+            border: none;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        button.small {
+            background: #2c6e49;
+        }
+        button.danger {
+            background: #9e2d2f;
+        }
+        .compliance-table {
+            width: 100%;
+            font-size: 0.85rem;
+            border-collapse: collapse;
+        }
+        .compliance-table td, .compliance-table th {
+            text-align: left;
+            padding: 0.5rem;
+            border-bottom: 1px solid #eef2f8;
+        }
+        .status-badge {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 10px;
+            margin-right: 6px;
+        }
+        .green { background: #2b8c4a; }
+        .yellow { background: #e6b12e; }
+        .red { background: #cf3e3e; }
+        textarea, input {
+            width: 100%;
+            padding: 0.5rem;
+            border-radius: 12px;
+            border: 1px solid #cbd5e1;
+            font-size: 0.8rem;
+            font-family: monospace;
+        }
+        .action-bar {
+            margin-top: 1rem;
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+        footer {
+            margin-top: 2rem;
+            font-size: 0.7rem;
+            text-align: center;
+            color: #5f7d9c;
+        }
+        @media (max-width: 900px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="top-bar">
+        <div><h1>🛡️ Shyld AI · Security Operations System</h1></div>
+        <div><span class="badge-status">🔒 LIVE: HIPAA / SOC2 Readiness Engine</span></div>
+    </div>
+
+    <!-- KPI realtime -->
+    <div class="kpi-grid" id="kpiContainer">
+        <!-- filled by js -->
+    </div>
+
+    <!-- main work area -->
+    <div class="dashboard-grid">
+        <!-- left: device inventory + cert mgmt -->
+        <div class="panel">
+            <h3>📡 Edge Device Inventory & Certificate Status</h3>
+            <div id="deviceListContainer"></div>
+            <div class="action-bar">
+                <button id="addDeviceBtn">➕ Add Device (provision)</button>
+                <button id="rotateExpiredCertsBtn" class="small">🔄 Rotate Expiring Certs</button>
+            </div>
+        </div>
+
+        <!-- middle: GCP findings & remediation -->
+        <div class="panel">
+            <h3>☁️ GCP Security Findings (Active)</h3>
+            <div id="findingsContainer"></div>
+            <div class="action-bar">
+                <button id="simulateGcpAuditBtn">🔍 Run GCP Security Scan</button>
+                <button id="remediateSelectedBtn" class="small">✅ Mark Selected Remediated</button>
+            </div>
+        </div>
+
+        <!-- right: incident log + response -->
+        <div class="panel">
+            <h3>🚨 Incident Response Log (Live)</h3>
+            <div id="incidentContainer"></div>
+            <div class="action-bar">
+                <button id="simulateIncidentBtn">⚠️ Simulate Incident (Breach Drill)</button>
+                <button id="resolveOldIncidentsBtn">✔️ Resolve >7 day old incidents</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Compliance overview + reporting -->
+    <div class="dashboard-grid">
+        <div class="panel">
+            <h3>📋 SOC2 / HIPAA Control Status</h3>
+            <table class="compliance-table" id="complianceTable">
+                <thead><tr><th>Control</th><th>Status</th><th>Last evidence</th></tr></thead>
+                <tbody></tbody>
+            </table>
+            <div class="action-bar"><button id="refreshComplianceBtn">🔄 Refresh from Vanta (simulated)</button></div>
+        </div>
+        <div class="panel">
+            <h3>📄 Audit Export & Reporting</h3>
+            <p style="font-size:0.8rem;">Generate SOC2 readiness summary, device security plan excerpt, or full incident log.</p>
+            <div class="action-bar">
+                <button id="exportIncidentReportBtn">📎 Export Incident Log (JSON)</button>
+                <button id="exportComplianceReportBtn">📑 Export SOC2 Gap Report</button>
+                <button id="exportDeviceManifestBtn">🖨️ Device Manifest (CSV)</button>
+            </div>
+            <div style="margin-top: 12px;">
+                <label>📋 System health note:</label>
+                <textarea rows="2" id="healthNote" placeholder="Auditor remarks / latest remediation notes...">All edge devices enforce mTLS 1.3. GCP CMEK pending for BigQuery tables. Device cert rotation scheduled.</textarea>
+            </div>
+        </div>
+    </div>
+    <footer>
+        Shyld AI operational security system — real-time compliance monitoring, incident handling, and device lifecycle. Data persists in browser memory.
+    </footer>
+</div>
+
+<script>
+    // ------------- DATA MODEL (full working system) -------------
+    let devices = [
+        { id: "S-1001", name: "EdgeAI-Wing-01", certExpiry: "2026-06-15", status: "active", lastSeen: "2026-05-04T10:23:00Z" },
+        { id: "S-1002", name: "EdgeAI-Wing-02", certExpiry: "2026-05-20", status: "active", lastSeen: "2026-05-04T08:12:00Z" },
+        { id: "S-1003", name: "EdgeAI-ICU-05", certExpiry: "2026-04-30", status: "expiring", lastSeen: "2026-05-03T22:05:00Z" }
+    ];
+
+    let gcpFindings = [
+        { id: "F1", title: "Secret Manager audit logs disabled", severity: "High", service: "Secret Manager", remediated: false },
+        { id: "F2", title: "Cloud Storage bucket public ACL risk (allUsers not denied)", severity: "High", service: "GCS", remediated: false },
+        { id: "F3", title: "No alert on service account key creation", severity: "Medium", service: "Cloud Audit Logs", remediated: false },
+        { id: "F4", title: "BigQuery CMEK not enforced at table level", severity: "Low", service: "BigQuery", remediated: false }
+    ];
+
+    let incidents = [
+        { id: "INC-001", timestamp: "2026-04-28T09:15:00Z", description: "Unauthorized API key attempt from unknown IP", severity: "Medium", status: "contained", resolved: false },
+        { id: "INC-002", timestamp: "2026-05-02T14:30:00Z", description: "Edge device certificate expired causing fail-secure mode", severity: "Low", status: "recovered", resolved: true },
+        { id: "INC-003", timestamp: "2026-05-04T07:45:00Z", description: "Phishing simulation triggered by hospital IT (alert only)", severity: "Info", status: "monitoring", resolved: false }
+    ];
+
+    let complianceControls = [
+        { id: "CC6.1", name: "Logical Access (MFA, RBAC)", status: "compliant", lastEv: "2026-05-01" },
+        { id: "CC6.7", name: "Encryption AES-256/TLS 1.3", status: "compliant", lastEv: "2026-04-28" },
+        { id: "A1.3", name: "Backup/Recovery tested", status: "partial", lastEv: "2026-04-15 (manual restore pending)" },
+        { id: "C1.1", name: "Confidentiality of PHI", status: "compliant", lastEv: "2026-05-02" },
+        { id: "Gap-G1", name: "Auto key revocation for ex-employees", status: "remediation_planned", lastEv: "Due 2026-06-15" }
+    ];
+
+    // Helper: refresh all UI
+    function renderAll() {
+        renderKPIs();
+        renderDeviceList();
+        renderFindings();
+        renderIncidents();
+        renderComplianceTable();
+    }
+
+    function renderKPIs() {
+        const activeDevices = devices.filter(d => d.status === 'active').length;
+        const expiringSoon = devices.filter(d => new Date(d.certExpiry) < new Date(Date.now() + 7*86400000)).length;
+        const openFindings = gcpFindings.filter(f => !f.remediated).length;
+        const openIncidents = incidents.filter(i => !i.resolved).length;
+        document.getElementById('kpiContainer').innerHTML = `
+            <div class="kpi-card"><div class="kpi-label">Active edge devices</div><div class="kpi-value">${activeDevices}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Certs expiring ≤7d</div><div class="kpi-value">${expiringSoon}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Open GCP findings</div><div class="kpi-value">${openFindings}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Open incidents</div><div class="kpi-value">${openIncidents}</div></div>
+        `;
+    }
+
+    function renderDeviceList() {
+        const container = document.getElementById('deviceListContainer');
+        if (!container) return;
+        container.innerHTML = `<ul class="device-list">` + devices.map(dev => {
+            const expiryDate = new Date(dev.certExpiry);
+            const isExpiring = expiryDate < new Date(Date.now() + 7*86400000);
+            const expiryClass = isExpiring ? 'critical' : '';
+            return `<li class="device-item">
+                        <span><strong>${dev.name}</strong> (${dev.id})<br><span class="cert-expiry ${expiryClass}">📅 expires: ${dev.certExpiry}</span></span>
+                        <span>${dev.status === 'active' ? '🟢 online' : '⚠️ expiring'} · lastSeen: ${new Date(dev.lastSeen).toLocaleDateString()}</span>
+                        <button class="small revokeCertBtn" data-id="${dev.id}">Revoke cert</button>
+                    </li>`;
+        }).join('') + `</ul>`;
+        // attach revoke events
+        document.querySelectorAll('.revokeCertBtn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = btn.getAttribute('data-id');
+                const dev = devices.find(d => d.id === id);
+                if (dev) {
+                    dev.status = 'revoked';
+                    dev.certExpiry = '1970-01-01';
+                    renderAll();
+                    addSystemLog(`Certificate revoked for ${dev.name}. Device quarantined.`);
+                }
+            });
+        });
+    }
+
+    function renderFindings() {
+        const container = document.getElementById('findingsContainer');
+        if (!container) return;
+        container.innerHTML = `<ul class="finding-list">` + gcpFindings.map(f => `
+            <li class="finding-item">
+                <div><strong>${f.title}</strong> (${f.severity})<br><span class="cert-expiry">${f.service}</span></div>
+                <div>${f.remediated ? '✅ Remediated' : '<button class="remediateBtn" data-id="'+f.id+'">Mark remediated</button>'}</div>
+            </li>
+        `).join('') + `</ul>`;
+        document.querySelectorAll('.remediateBtn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = btn.getAttribute('data-id');
+                const finding = gcpFindings.find(f => f.id === id);
+                if (finding) { finding.remediated = true; renderAll(); addSystemLog(`Remediated finding: ${finding.title}`);}
+            });
+        });
+    }
+
+    function renderIncidents() {
+        const container = document.getElementById('incidentContainer');
+        if (!container) return;
+        container.innerHTML = `<ul class="incident-list">` + incidents.map(inc => `
+            <li class="incident-item">
+                <span><strong>${inc.id}</strong> - ${inc.description}<br><small>${new Date(inc.timestamp).toLocaleString()} | status: ${inc.status}</small></span>
+                <span>${inc.resolved ? '✅ Closed' : '<button class="resolveIncBtn" data-id="'+inc.id+'">Resolve</button>'}</span>
+            </li>
+        `).join('') + `</ul>`;
+        document.querySelectorAll('.resolveIncBtn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = btn.getAttribute('data-id');
+                const inc = incidents.find(i => i.id === id);
+                if (inc) { inc.resolved = true; inc.status = 'resolved'; renderAll(); addSystemLog(`Incident ${id} resolved.`);}
+            });
+        });
+    }
+
+    function renderComplianceTable() {
+        const tbody = document.querySelector('#complianceTable tbody');
+        if (!tbody) return;
+        tbody.innerHTML = complianceControls.map(c => `
+            <tr><td>${c.id} ${c.name}</td><td><span class="status-badge ${c.status === 'compliant' ? 'green' : (c.status === 'partial' ? 'yellow' : 'red')}"></span> ${c.status}</td><td>${c.lastEv}</td></tr>
+        `).join('');
+    }
+
+    function addSystemLog(msg) {
+        console.log(`[SYSTEM] ${msg}`);
+        // optional but we also simulate incident preview
+        const container = document.getElementById('incidentContainer');
+        if(container) {}
+    }
+
+    // actions
+    document.getElementById('addDeviceBtn')?.addEventListener('click', () => {
+        const newId = `S-${Math.floor(Math.random() * 9000 + 2000)}`;
+        const newName = `EdgeAI-Unit-${devices.length+1}`;
+        const expiry = new Date(Date.now() + 90*86400000).toISOString().slice(0,10);
+        devices.push({ id: newId, name: newName, certExpiry: expiry, status: 'active', lastSeen: new Date().toISOString() });
+        renderAll();
+        addSystemLog(`Provisioned new edge device ${newName} with X.509 cert valid until ${expiry}.`);
+    });
+
+    document.getElementById('rotateExpiredCertsBtn')?.addEventListener('click', () => {
+        devices.forEach(dev => {
+            if (new Date(dev.certExpiry) < new Date(Date.now() + 3*86400000)) {
+                dev.certExpiry = new Date(Date.now() + 90*86400000).toISOString().slice(0,10);
+                dev.status = 'active';
+                addSystemLog(`Rotated certificate for ${dev.name} – new expiry ${dev.certExpiry}`);
+            }
+        });
+        renderAll();
+    });
+
+    document.getElementById('simulateGcpAuditBtn')?.addEventListener('click', () => {
+        // simulate new finding random
+        const newFind = { id: `F${gcpFindings.length+1}`, title: "Unused service account with Owner role", severity: "High", service: "IAM", remediated: false };
+        gcpFindings.push(newFind);
+        renderAll();
+        addSystemLog("GCP Security Scan found additional high severity finding: unused Owner SA.");
+    });
+
+    document.getElementById('remediateSelectedBtn')?.addEventListener('click', () => {
+        const openFindings = gcpFindings.filter(f => !f.remediated);
+        if (openFindings.length === 0) return;
+        openFindings.forEach(f => f.remediated = true);
+        renderAll();
+        addSystemLog(`Batch remediated ${openFindings.length} findings.`);
+    });
+
+    document.getElementById('simulateIncidentBtn')?.addEventListener('click', () => {
+        const newIncident = {
+            id: `INC-${Math.floor(Math.random()*900+100)}`,
+            timestamp: new Date().toISOString(),
+            description: "High severity: Possible lateral movement detected from edge device to cloud API",
+            severity: "High",
+            status: "detecting",
+            resolved: false
+        };
+        incidents.unshift(newIncident);
+        renderAll();
+        addSystemLog(`🚨 SIMULATED INCIDENT: ${newIncident.description}. IR runbook initiated.`);
+    });
+
+    document.getElementById('resolveOldIncidentsBtn')?.addEventListener('click', () => {
+        const sevenDaysAgo = new Date(Date.now() - 7*86400000);
+        incidents.forEach(inc => {
+            if (!inc.resolved && new Date(inc.timestamp) < sevenDaysAgo) {
+                inc.resolved = true;
+                inc.status = 'auto-resolved';
+            }
+        });
+        renderAll();
+        addSystemLog("Resolved incidents older than 7 days.");
+    });
+
+    // exports
+    document.getElementById('exportIncidentReportBtn')?.addEventListener('click', () => {
+        const data = JSON.stringify(incidents, null, 2);
+        downloadFile("shyld_incident_log.json", data);
+        addSystemLog("Exported incident log.");
+    });
+    document.getElementById('exportComplianceReportBtn')?.addEventListener('click', () => {
+        const report = {
+            soc2_gaps: complianceControls.filter(c => c.status !== 'compliant'),
+            remediation_deadline: "June 30, 2026",
+            gcp_findings_remaining: gcpFindings.filter(f => !f.remediated)
+        };
+        downloadFile("shyld_soc2_gap_report.json", JSON.stringify(report, null, 2));
+    });
+    document.getElementById('exportDeviceManifestBtn')?.addEventListener('click', () => {
+        let csv = "Device ID,Name,Cert Expiry,Status,Last Seen\n";
+        devices.forEach(d => {
+            csv += `${d.id},${d.name},${d.certExpiry},${d.status},${d.lastSeen}\n`;
+        });
+        downloadFile("shyld_device_manifest.csv", csv);
+    });
+
+    function downloadFile(filename, content) {
+        const blob = new Blob([content], {type: "text/plain"});
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        link.click();
+        URL.revokeObjectURL(link.href);
+    }
+    document.getElementById('refreshComplianceBtn')?.addEventListener('click', () => {
+        // simulate Vanta refresh: update last evidence
+        complianceControls.forEach(c => { c.lastEv = new Date().toISOString().slice(0,10); });
+        renderComplianceTable();
+        addSystemLog("Vanta sync simulated: compliance evidence timestamps updated.");
+    });
+
+    // initial render
+    renderAll();
+    // auto-refresh every 10 seconds for device status (simulate telemetry)
+    setInterval(() => {
+        devices.forEach(d => { d.lastSeen = new Date().toISOString(); });
+        renderDeviceList();
+    }, 10000);
+</script>
+</body>
+</html>
